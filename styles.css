@@ -6,8 +6,7 @@
    ===================================================================== */
 
 /* ---------- 1. Variables, base y tipografía ---------- */
-:root{--bg:#F5F6F8;--card:#fff;--p:#6046BE;--pd:#4b36a0;--lav:#ECE8FA;--tx:#21262E;--t2:#5b6472;--bd:#E2E5EA;--sh:0 1px 3px rgba(33,38,46,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161a;--card:#1d2026;--p:#8f78e6;--pd:#a794ee;--lav:#2a2548;--tx:#eceef2;--t2:#a2aab6;--bd:#2f343c;--sh:none}}
+:root{--bg:#F5F6F8;--card:#fff;--p:#6046BE;--pd:#4b36a0;--lav:#ECE8FA;--tx:#21262E;--t2:#5b6472;--bd:#E2E5EA;--sh:0 1px 3px rgba(33,38,46,.08);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font:400 15px/1.5 "DM Sans",system-ui,sans-serif}
