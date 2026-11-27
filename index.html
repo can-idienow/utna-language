@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LinguaGrade · UTNA</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Manrope:wght@600;800&display=swap">
+<!-- Todo el diseño está en styles.css -->
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- ===== PANTALLA DE INICIO DE SESIÓN: lo primero que se ve ===== -->
+<section id="login" hidden>
+  <div class="card login-card">
+    <span class="tag">UTNA · LINGUAGRADE</span>
+    <h1>Iniciar sesión</h1>
+    <p>Universidad Tecnológica del Norte de Aguascalientes. Acceso autorizado al control de evaluaciones de inglés.</p>
+    <div class="msg warn" id="cfgwarn" hidden>Falta configurar Supabase en <b>config.js</b>. El acceso permanece bloqueado hasta entonces.</div>
+    <div class="msg err" id="lerr" role="alert" hidden></div>
+    <form id="lform" novalidate>
+      <div class="field"><label for="lmail">Correo electrónico</label><input id="lmail" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="lpass">Contraseña</label><input id="lpass" type="password" autocomplete="current-password" required></div>
+      <button class="btn pri" id="lbtn" type="submit">Ingresar al panel</button>
+    </form>
+    <p class="help">¿Necesitas acceso? Solicita una cuenta a la coordinación de inglés.</p>
+  </div>
+</section>
+
+<!-- ===== PANEL PROTEGIDO: permanece oculto hasta tener sesión válida ===== -->
+<div id="app" hidden>
+<header>
+  <div class="brand"><div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg></div><div><b>LinguaGrade</b><small>Control universitario de idiomas</small></div></div>
+  <div class="uni"><b>Universidad Tecnológica del Norte de Aguascalientes</b><small>UTNA · Rincón de Romos</small></div>
+  <!-- Usuario autenticado + cierre de sesión (se llena desde app.js) -->
+  <div class="user"><div><b id="uname" style="font:700 14px 'DM Sans'"></b><small>Coordinación de inglés</small></div><span class="av" id="uini" aria-hidden="true"></span><button class="btn" id="logout">Cerrar sesión</button></div>
+</header>
+<!-- Avisos globales (errores de conexión, etc.) -->
+<div class="demo" id="notice" role="status" hidden></div>
+<main>
+  <div class="top">
+    <div><h1>Alumnos y niveles de inglés</h1><p>Consulta resultados de los programas TSU por carrera, modalidad y grupo.</p></div>
+    <button class="btn pri" id="add"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Agregar alumno</button>
+  </div>
+  <section class="stats" aria-label="Indicadores">
+    <div class="card stat"><div class="ic" style="background:var(--lav)">👥</div><div><div class="num" id="s1">0</div><span>En la selección actual</span></div></div>
+    <div class="card stat"><div class="ic" style="background:#DDF3E4">📈</div><div><div class="num"><span id="s2" style="font:inherit;color:inherit">0</span> <small>/100</small></div><span>Según filtros aplicados</span></div></div>
+    <div class="card stat"><div class="ic" style="background:#FBEFC8">🏅</div><div><div class="num" id="s3">—</div><span id="s3d">Sin resultados</span></div></div>
+    <div class="card stat"><div class="ic" style="background:#DCEBFB">📖</div><div><div class="num" id="s4">0</div><span>Alumnos en C1 o C2</span></div></div>
+  </section>
+  <section class="card">
+    <div class="dir-h"><div><h2>Directorio de alumnos</h2><p>Organiza y revisa los resultados académicos</p></div><button class="btn" id="clear" hidden>Limpiar filtros</button></div>
+    <div class="filters">
+      <div class="search"><label for="q">Buscar</label><input id="q" type="search" placeholder="Buscar alumno, correo o nivel..."></div>
+      <div><label for="fc">Carrera</label><select id="fc"></select></div>
+      <div><label for="fg">Grupo</label><select id="fg"></select></div>
+      <div><label for="fm">Modalidad</label><select id="fm"></select></div>
+      <div><label for="fl">Nivel</label><select id="fl"></select></div>
+    </div>
+    <div class="tw"><table><thead><tr><th>Alumno</th><th>Carrera / grupo</th><th>Examen 1</th><th>Examen 2</th><th>Promedio</th><th>Nivel</th><th>Acciones</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="empty" id="empty" hidden><b>No encontramos alumnos</b>Cambia la carrera, el grupo, la modalidad, el nivel o la búsqueda.</div>
+    <div class="foot"><span id="count"></span><span><span class="fix">C</span> Resultado corregido manualmente</span></div>
+  </section>
+</main>
+
+<div class="ov" id="ov"><div class="card modal" role="dialog" aria-modal="true" aria-labelledby="mt" id="md">
+  <div style="display:flex;justify-content:space-between;gap:8px"><div><small id="mk" style="color:var(--t2);font-weight:700"></small><h2 id="mt"></h2></div><button class="ib" id="x" aria-label="Cerrar">✕</button></div>
+  <div class="g2">
+    <div class="full"><label for="n">Nombre completo</label><input id="n" autocomplete="off"></div>
+    <div class="full"><label for="e">Correo institucional</label><input id="e" type="email" autocomplete="off"></div>
+    <div><label for="c">Carrera</label><select id="c"></select></div>
+    <div><label for="g">Grupo</label><select id="g"></select></div>
+    <div class="full"><label for="m">Modalidad</label><select id="m"></select></div>
+    <div><label for="x1">Examen 1 (0–100)</label><input id="x1" type="number" min="0" max="100" inputmode="numeric"></div>
+    <div><label for="x2">Examen 2 (0–100)</label><input id="x2" type="number" min="0" max="100" inputmode="numeric"></div>
+  </div>
+  <div class="res" id="auto"></div>
+  <div class="chk"><input type="checkbox" id="man"><div><label for="man" style="margin:0">Corregir resultado manualmente</label><small style="color:var(--t2)">Úsalo únicamente si el promedio o nivel automático no es correcto.</small></div></div>
+  <div class="g2" id="manbox" hidden>
+    <div><label for="ma">Promedio corregido (opcional)</label><input id="ma" type="number" min="0" max="100"></div>
+    <div><label for="ml">Nivel asignado (opcional)</label><select id="ml"></select></div>
+  </div>
+  <div class="res" style="background:var(--card);border:1px solid var(--p)"><small style="font-weight:700;color:var(--t2)">Resultado final a guardar</small><div id="fin" style="margin-top:4px"></div></div>
+  <div class="err" id="err" role="alert"></div>
+  <div class="btns"><button class="btn" id="cancel">Cancelar</button><button class="btn pri" id="save"></button></div>
+</div></div>
+
+<div class="ov" id="ov2"><div class="card modal" role="alertdialog" aria-modal="true" aria-labelledby="dt" style="max-width:440px">
+  <h2 id="dt">Eliminar alumno</h2><p id="dm"></p>
+  <div class="btns"><button class="btn" id="dc">Cancelar</button><button class="btn danger" id="dok">Eliminar</button></div>
+</div></div>
+</div><!-- /#app -->
+
+<!-- Lógica en módulos ES (requiere servidor local, ver LEEME.md) -->
+<script type="module" src="app.js"></script>
+</body>
+</html>
